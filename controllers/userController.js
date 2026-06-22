@@ -1,6 +1,6 @@
 import User from '../models/usermodel.js';
 import { genJWT, genId } from '../helpers/genJwt.js';
-import { emailRegister, emailForgtoPassword } from '../helpers/email.js';
+import { emailRegister, emailForgotPassword } from '../helpers/email.js';
 
 const registerUser = async (req, res) => {
   //duplicity
@@ -101,7 +101,7 @@ const forgot = async (req, res) => {
     await user.save();
 
     //send email
-    emailForgtoPassword({
+    emailForgotPassword({
       email: user.email,
       name: user.name,
       token: user.token

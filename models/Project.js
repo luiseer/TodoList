@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const proyectSchema = mongoose.Schema(
+const projectSchema = mongoose.Schema(
   {
     name: {
       type: String,
@@ -12,7 +12,7 @@ const proyectSchema = mongoose.Schema(
       required: true,
       trim: true
     },
-    deliverDate: {
+    deliveryDate: {
       type: Date,
       default: Date.now()
     },
@@ -39,10 +39,11 @@ const proyectSchema = mongoose.Schema(
     ]
   },
   {
-    timestamps: true
+    timestamps: true,
+    collection: 'proyects'
   }
 );
 
-const Proyect = mongoose.model('proyect', proyectSchema);
+const Project = mongoose.model('Project', projectSchema);
 
-export default Proyect;
+export default Project;

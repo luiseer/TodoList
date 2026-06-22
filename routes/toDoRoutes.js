@@ -2,11 +2,11 @@ import express from 'express';
 import {
   addToDo,
   getToDo,
-  upDateToDo,
+  updateToDo,
   deleteToDo,
   changeState
 } from '../controllers/toDoController.js';
-import checkAuth from '../middleware/cheeckAuth.js';
+import checkAuth from '../middleware/checkAuth.js';
 
 const router = express.Router();
 
@@ -15,7 +15,7 @@ router.post('/', checkAuth, addToDo);
 router
   .route('/:id')
   .get(checkAuth, getToDo)
-  .put(checkAuth, upDateToDo)
+  .put(checkAuth, updateToDo)
   .delete(checkAuth, deleteToDo);
 
 router.post('/state/:id', checkAuth, changeState);

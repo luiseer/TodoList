@@ -1,5 +1,5 @@
 import express from 'express';
-import checkAuth from '../middleware/cheeckAuth.js';
+import checkAuth from '../middleware/checkAuth.js';
 const router = express.Router();
 import {
   registerUser,

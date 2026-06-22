@@ -1,17 +1,17 @@
-import Proyect from '../models/Poryects.js';
+import Project from '../models/Project.js';
 import ToDo from '../models/ToDo.js';
 
 const addToDo = async (req, res) => {
-  const { proyect } = req.body;
-  const validProyect = await Proyect.findById(proyect);
+  const { project } = req.body;
+  const validProject = await Project.findById(project);
 
-  if (!validProyect) {
-    const error = new Error('Proyect dosent exist');
+  if (!validProject) {
+    const error = new Error('Project does not exist');
     return res.status(404).json({
       msg: error.message
     });
   }
-  if (validProyect.creator.toString() !== req.user._id.toString()) {
+  if (validProject.creator.toString() !== req.user._id.toString()) {
     const error = new Error('insufficient permissions');
     return res.status(404).json({
       msg: error.message
@@ -19,9 +19,8 @@ const addToDo = async (req, res) => {
   }
   try {
     const todoStored = await ToDo.create(req.body);
-    //stored project id
-    validProyect.todos.push(todoStored._id);
-    await validProyect.save();
+    validProject.todos.push(todoStored._id);
+    await validProject.save();
     res.json(todoStored);
   } catch (error) {
     console.log(error);
@@ -31,7 +30,7 @@ const addToDo = async (req, res) => {
 //==========================================================
 const getToDo = async (req, res) => {
   const { id } = req.params;
-  const todo = await ToDo.findById(id).populate('proyect');
+  const todo = await ToDo.findById(id).populate('project');
 
   if (!todo) {
     const error = new Error('todo not found');
@@ -40,7 +39,7 @@ const getToDo = async (req, res) => {
     });
   }
 
-  if (todo.proyect.creator.toString() !== req.user._id.toString()) {
+  if (todo.project.creator.toString() !== req.user._id.toString()) {
     const error = new Error('invalid action');
     return res.status(403).json({
       msg: error.message
@@ -51,9 +50,9 @@ const getToDo = async (req, res) => {
 };
 
 //==========================================================
-const upDateToDo = async (req, res) => {
+const updateToDo = async (req, res) => {
   const { id } = req.params;
-  const todo = await ToDo.findById(id).populate('proyect');
+  const todo = await ToDo.findById(id).populate('project');
 
   if (!todo) {
     const error = new Error('todo not found');
@@ -62,7 +61,7 @@ const upDateToDo = async (req, res) => {
     });
   }
 
-  if (todo.proyect.creator.toString() !== req.user._id.toString()) {
+  if (todo.project.creator.toString() !== req.user._id.toString()) {
     const error = new Error('invalid action');
     return res.status(403).json({
       msg: error.message
@@ -85,23 +84,23 @@ const upDateToDo = async (req, res) => {
 //==========================================================
 const deleteToDo = async (req, res) => {
   const { id } = req.params;
-  const todo = await ToDo.findById(id).populate('proyect');
+  const todo = await ToDo.findById(id).populate('project');
 
   if (!todo) {
     const error = new Error('not found');
     return res.status(404).json({ msg: error.message });
   }
 
-  if (todo.proyect.creator.toString() !== req.user._id.toString()) {
+  if (todo.project.creator.toString() !== req.user._id.toString()) {
     const error = new Error('Access denied');
     return res.status(404).json({ msg: error.message });
   }
 
   try {
-    const proyect = await Proyect.findById(todo.proyect);
-    proyect.todos.pull(todo._id);
+    const project = await Project.findById(todo.project);
+    project.todos.pull(todo._id);
     await Promise.allSettled([
-      await proyect.save(),
+      await project.save(),
       await todo.deleteOne()
 
     ]);
@@ -114,15 +113,15 @@ const deleteToDo = async (req, res) => {
 //==========================================================
 const changeState = async (req, res) => {
   const { id } = req.params;
-  const todo = await ToDo.findById(id).populate('proyect')
+  const todo = await ToDo.findById(id).populate('project')
 
   if (!todo) {
     const error = new Error('not found');
     return res.status(404).json({ msg: error.message });
   }
 
-  if (todo.proyect.creator.toString() !== req.user._id.toString() && 
-  !todo.proyect.collaborators.some(collaborator => collaborator._id.toString() === req.user._id.toString())) 
+  if (todo.project.creator.toString() !== req.user._id.toString() && 
+  !todo.project.collaborators.some(collaborator => collaborator._id.toString() === req.user._id.toString())) 
   {
     const error = new Error('Access denied');
     return res.status(404).json({ msg: error.message });
@@ -133,9 +132,9 @@ const changeState = async (req, res) => {
   await todo.save();
 
   const todoStored = await ToDo.findById(id)
-    .populate('proyect')
+    .populate('project')
     .populate('complete');
 
   res.json(todoStored)
 };
-export { addToDo, getToDo, upDateToDo, deleteToDo, changeState };
+export { addToDo, getToDo, updateToDo, deleteToDo, changeState };

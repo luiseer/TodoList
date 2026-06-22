@@ -1,104 +1,96 @@
-import Proyect from '../models/Poryects.js';
+import Project from '../models/Project.js';
 import User from '../models/usermodel.js';
 
-//==========================================================//
-const getAllProyects = async (req, res) => {
-  const proyects = await Proyect.find({
+const getAllProjects = async (req, res) => {
+  const projects = await Project.find({
     '$or': [
       { 'collaborators': { $in: req.user } },
       { 'creator': { $in: req.user } },
     ]
   })
-    // .where('creator')
-    // .equals(req.user)
     .select('-todos')
-  res.json(proyects);
+  res.json(projects);
 };
 
-//==========================================================//
-const newProyect = async (req, res) => {
-  const proyect = new Proyect(req.body);
-  proyect.creator = req.user._id;
+const newProject = async (req, res) => {
+  const project = new Project(req.body);
+  project.creator = req.user._id;
   try {
-    const proyectstored = await proyect.save();
-    res.json(proyectstored);
+    const projectStored = await project.save();
+    res.json(projectStored);
   } catch (error) {
     console.log(error);
   }
 };
 
-//==========================================================//
-const getProyect = async (req, res) => {
+const getProject = async (req, res) => {
   const { id } = req.params;
-  const proyect = await Proyect.findById(id)
+  const project = await Project.findById(id)
     .populate({
-      path: 'todos', 
+      path: 'todos',
       populate: {path: 'complete', select: 'name'}})
     .populate('collaborators', 'name email');
 
 
-  if (!proyect) {
+  if (!project) {
     const error = new Error('not found');
     return res.status(404).json({ message: error.message });
   }
 
-  if (proyect.creator.toString() !== req.user._id.toString() &&
-      !proyect.collaborators.some(collaborator => collaborator._id.toString() === req.user._id.toString())) {
+  if (project.creator.toString() !== req.user._id.toString() &&
+      !project.collaborators.some(collaborator => collaborator._id.toString() === req.user._id.toString())) {
     const error = new Error('Access denied');
     return res.status(404).json({ msg: error.message });
   }
 
-  res.json(proyect);
+  res.json(project);
 };
 
-//==========================================================//
-const editProyect = async (req, res) => {
+const editProject = async (req, res) => {
   const { id } = req.params;
-  const proyect = await Proyect.findById(id);
-  if (!proyect) {
+  const project = await Project.findById(id);
+  if (!project) {
     const error = new Error('not found');
     return res.status(404).json({ msg: error.message });
   }
-  if (proyect.creator.toString() !== req.user._id.toString()) {
+  if (project.creator.toString() !== req.user._id.toString()) {
     const error = new Error('Access denied');
     return res.status(404).json({ msg: error.message });
   }
 
-  proyect.name = req.body.name || proyect.name;
-  proyect.description = req.body.description || proyect.description;
-  proyect.deliverDate = req.body.deliverDate || proyect.deliverDate;
-  proyect.client = req.body.client || proyect.client;
+  project.name = req.body.name || project.name;
+  project.description = req.body.description || project.description;
+  project.deliveryDate = req.body.deliveryDate || project.deliveryDate;
+  project.client = req.body.client || project.client;
 
   try {
-    const proyectStored = await proyect.save();
-    res.json(proyectStored);
+    const projectStored = await project.save();
+    res.json(projectStored);
   } catch (error) {
     console.log(error);
   }
 };
 
-//==========================================================//
-const deleteProyect = async (req, res) => {
+const deleteProject = async (req, res) => {
   const { id } = req.params;
-  const proyect = await Proyect.findById(id);
-  if (!proyect) {
+  const project = await Project.findById(id);
+  if (!project) {
     const error = new Error('not found');
     return res.status(404).json({ msg: error.message });
   }
-  if (proyect.creator.toString() !== req.user._id.toString()) {
+  if (project.creator.toString() !== req.user._id.toString()) {
     const error = new Error('Access denied');
     return res.status(404).json({ msg: error.message });
   }
   try {
-    await proyect.deleteOne();
+    await project.deleteOne();
     res.json({ msg: 'Delete project success' });
   } catch (error) {
     console.log(error);
   }
 };
 
-//==========================================================//
-const findcollaborator = async (req, res) => {
+const findCollaborator = async (req, res) => {
 
   const { email } = req.body;
   const user = await User.findOne({ email }).select('-confirm -createdAt -token -updatedAt -password -__v');
@@ -109,18 +101,17 @@ const findcollaborator = async (req, res) => {
   res.json(user);
 };
 
-//==========================================================//
 const addCollaborator = async (req, res) => {
   const { email } = req.body;
   const user = await User.findOne({ email }).select('-confirm -createdAt -token -updatedAt -password -__v');
-  const proyect = await Proyect.findById(req.params.id);
+  const project = await Project.findById(req.params.id);
 
-  if (!proyect) {
+  if (!project) {
     const error = new Error('Project not found');
     return res.status(404).json({ msg: error.message });
   }
-  if (proyect.creator.toString() !== req.user._id.toString() 
-  && !proyect.collaborators.some(collaborator => collaborator._id.toString() === req.user._id.toString() )) {
+  if (project.creator.toString() !== req.user._id.toString()
+  && !project.collaborators.some(collaborator => collaborator._id.toString() === req.user._id.toString() )) {
     const error = new Error('Access denied');
     return res.status(404).json({ msg: error.message });
   }
@@ -130,18 +121,18 @@ const addCollaborator = async (req, res) => {
     return res.status(404).json({ msg: error.message });
   }
 
-  if (proyect.creator.toString() === user._id.toString()) {
+  if (project.creator.toString() === user._id.toString()) {
     const error = new Error('You are Tyler:  The creator');
     return res.status(404).json({ msg: error.message });
   }
 
-  if (proyect.collaborators.includes(user._id)) {
+  if (project.collaborators.includes(user._id)) {
     const error = new Error('User already collaborator');
     return res.status(404).json({ msg: error.message });
   }
 
-  proyect.collaborators.push(user._id);
-  await proyect.save();
+  project.collaborators.push(user._id);
+  await project.save();
   res.json({
     msg: 'Collaborator added'
   })
@@ -149,20 +140,20 @@ const addCollaborator = async (req, res) => {
 
 const deleteCollaborator = async (req, res) => {
 
-  const proyect = await Proyect.findById(req.params.id);
+  const project = await Project.findById(req.params.id);
 
-  if (!proyect) {
+  if (!project) {
     const error = new Error('Project not found');
     return res.status(404).json({ msg: error.message });
   }
-  if (proyect.creator.toString() !== req.user._id.toString()) {
+  if (project.creator.toString() !== req.user._id.toString()) {
     const error = new Error('Access denied');
     return res.status(404).json({ msg: error.message });
   }
 
-  proyect.collaborators.pull(req.body.id);
+  project.collaborators.pull(req.body.id);
 
-  await proyect.save();
+  await project.save();
   res.json({
     msg: 'Collaborator removed successfully'
   })
@@ -170,12 +161,12 @@ const deleteCollaborator = async (req, res) => {
 };
 
 export {
-  getAllProyects,
-  newProyect,
-  getProyect,
-  editProyect,
-  deleteProyect,
-  findcollaborator,
+  getAllProjects,
+  newProject,
+  getProject,
+  editProject,
+  deleteProject,
+  findCollaborator,
   addCollaborator,
   deleteCollaborator
 };

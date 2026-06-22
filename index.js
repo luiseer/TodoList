@@ -5,7 +5,7 @@ import cors from "cors";
 import { Server } from "socket.io";
 import connectionDb from "./config/db.js";
 import userRoutes from "./routes/userRoutes.js";
-import proyectsRoutes from "./routes/proyectsRoutes.js";
+import projectRoutes from "./routes/projectRoutes.js";
 import toDoRoutes from "./routes/toDoRoutes.js";
 
 dotenv.config();
@@ -46,7 +46,7 @@ app.use(cors(corsOptions));
 // Rutas
 // ---------------------------
 app.use("/api/user", userRoutes);
-app.use("/api/proyects", proyectsRoutes);
+app.use("/api/projects", projectRoutes);
 app.use("/api/todos", toDoRoutes);
 
 // ---------------------------
@@ -78,22 +78,22 @@ io.on("connection", (socket) => {
 
   // Eventos de todos
   socket.on("new-todo", (todo) => {
-    const project = todo.proyect;
+    const project = todo.project;
     socket.to(project).emit("agree-todo", todo);
   });
 
   socket.on("delete-todo", (todo) => {
-    const project = todo.proyect;
+    const project = todo.project;
     socket.to(project).emit("deleted-todo", todo);
   });
 
   socket.on("edit-todo", (todo) => {
-    const project = todo.proyect._id;
+    const project = todo.project._id;
     socket.to(project).emit("edited-todo", todo);
   });
 
   socket.on("complete-todo", (todo) => {
-    const project = todo.proyect._id;
+    const project = todo.project._id;
     socket.to(project).emit("completed-todo", todo);
   });
 });

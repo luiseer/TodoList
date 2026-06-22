@@ -15,7 +15,7 @@ export const emailRegister = async (data) => {
   // info email
 
   const info = await transport.sendMail({
-    from: '"Uptask -Administrador de Proyectis" <cuentas@uptask.com>',
+    from: '"Uptask - Project Manager" <cuentas@uptask.com>',
     to: email,
     subject: 'Welcome to Uptask',
     text: `Confirm your account ${name}`,
@@ -27,7 +27,7 @@ export const emailRegister = async (data) => {
 };
 
 //TODO: move to entorn variables
-export const emailForgtoPassword = async (data) => {
+export const emailForgotPassword = async (data) => {
   const { email, name, token } = data;
 
   const transport = nodemailer.createTransport({
@@ -42,7 +42,7 @@ export const emailForgtoPassword = async (data) => {
   // info email
 
   const info = await transport.sendMail({
-    from: '"Uptask -Administrador de Proyectis" <cuentas@uptask.com>',
+    from: '"Uptask - Project Manager" <cuentas@uptask.com>',
     to: email,
     subject: 'Reset your password',
     text: `hi ${name}, reset your password `,

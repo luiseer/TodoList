@@ -26,9 +26,9 @@ const toDoSchema = mongoose.Schema(
       required: true,
       enum: ['low', 'medium', 'high']
     },
-    proyect: {
+    project: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'proyect'
+      ref: 'Project'
     },
     complete: {
       type: mongoose.Schema.Types.ObjectId,
