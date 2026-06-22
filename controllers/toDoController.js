@@ -24,6 +24,7 @@ const addToDo = async (req, res) => {
     res.json(todoStored);
   } catch (error) {
     console.log(error);
+    return res.status(500).json({ msg: 'Server error' });
   }
 };
 
@@ -107,6 +108,7 @@ const deleteToDo = async (req, res) => {
     res.json({ msg: 'the task was deleted successfully' });
   } catch (error) {
     console.log(error);
+    return res.status(500).json({ msg: 'Server error' });
   }
 };
 

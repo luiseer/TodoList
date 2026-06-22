@@ -1,9 +1,7 @@
 import nodemailer from 'nodemailer';
 
-export const emailRegister = async (data) => {
-  const { email, name, token } = data;
-
-  const transport = nodemailer.createTransport({
+const createTransport = () => {
+  return nodemailer.createTransport({
     host: process.env.EMAIL_HOST,
     port: process.env.EMAIL_PORT,
     auth: {
@@ -11,10 +9,13 @@ export const emailRegister = async (data) => {
       pass: process.env.EMAIL_PASS
     }
   });
+};
 
-  // info email
+export const emailRegister = async (data) => {
+  const { email, name, token } = data;
+  const transport = createTransport();
 
-  const info = await transport.sendMail({
+  await transport.sendMail({
     from: '"Uptask - Project Manager" <cuentas@uptask.com>',
     to: email,
     subject: 'Welcome to Uptask',
@@ -26,31 +27,19 @@ export const emailRegister = async (data) => {
   });
 };
 
-//TODO: move to entorn variables
 export const emailForgotPassword = async (data) => {
   const { email, name, token } = data;
+  const transport = createTransport();
 
-  const transport = nodemailer.createTransport({
-    host: process.env.EMAIL_HOST,
-    port: process.env.EMAIL_PORT,
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS
-    }
-  });
-
-  // info email
-
-  const info = await transport.sendMail({
+  await transport.sendMail({
     from: '"Uptask - Project Manager" <cuentas@uptask.com>',
     to: email,
     subject: 'Reset your password',
-    text: `hi ${name}, reset your password `,
+    text: `hi ${name}, reset your password`,
     html: `
       <p>Hi ${name}, You have requested to reset your password:</p>
       <p>follow the link bellow to reset your password</p>
       <a href="${process.env.FRONTEND_URL}/forgot-password/${token}">Reset Password</a>
-      <p>if you did not request the password change, enter this email</p>
-      `
+      <p>if you did not request the password change, enter this email</p>`
   });
 };

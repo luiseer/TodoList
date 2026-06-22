@@ -28,6 +28,7 @@ const registerUser = async (req, res) => {
     });
   } catch (error) {
     console.log(`Error: ${error}`);
+    return res.status(500).json({ msg: 'Server error' });
   }
 };
 
@@ -82,6 +83,7 @@ const confirm = async (req, res) => {
     res.json({ msg: 'User confirm' });
   } catch (error) {
     console.log(`Error: ${error.message}`);
+    return res.status(500).json({ msg: 'Server error' });
   }
 };
 
@@ -110,6 +112,7 @@ const forgot = async (req, res) => {
     res.json({ msg: 'we send you a email wiht the instruccions' });
   } catch (error) {
     console.log(`Error: ${error}`);
+    return res.status(500).json({ msg: 'Server error' });
   }
 };
 
@@ -141,6 +144,7 @@ const newPassword = async (req, res) => {
       res.json({ msg: 'password update' });
     } catch (error) {
       console.log(error);
+      return res.status(500).json({ msg: 'Server error' });
     }
   } else {
     const error = new Error('token not valid');

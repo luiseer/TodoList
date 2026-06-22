@@ -20,9 +20,11 @@ const newProject = async (req, res) => {
     res.json(projectStored);
   } catch (error) {
     console.log(error);
+    return res.status(500).json({ msg: 'Server error' });
   }
 };
 
+//==========================================================//
 const getProject = async (req, res) => {
   const { id } = req.params;
   const project = await Project.findById(id)
@@ -68,9 +70,11 @@ const editProject = async (req, res) => {
     res.json(projectStored);
   } catch (error) {
     console.log(error);
+    return res.status(500).json({ msg: 'Server error' });
   }
 };
 
+//==========================================================//
 const deleteProject = async (req, res) => {
   const { id } = req.params;
   const project = await Project.findById(id);
@@ -87,9 +91,11 @@ const deleteProject = async (req, res) => {
     res.json({ msg: 'Delete project success' });
   } catch (error) {
     console.log(error);
+    return res.status(500).json({ msg: 'Server error' });
   }
 };
 
+//==========================================================//
 const findCollaborator = async (req, res) => {
 
   const { email } = req.body;

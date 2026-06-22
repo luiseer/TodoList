@@ -1,7 +1,7 @@
-// index.js
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import helmet from "helmet";
 import { Server } from "socket.io";
 import connectionDb from "./config/db.js";
 import userRoutes from "./routes/userRoutes.js";
@@ -10,26 +10,22 @@ import toDoRoutes from "./routes/toDoRoutes.js";
 
 dotenv.config();
 
-// ---------------------------
-// Configuración inicial
-// ---------------------------
 const app = express();
+
+app.use(helmet());
 app.use(express.json());
 
-// Conexión a la base de datos
 connectionDb();
 
-// ---------------------------
-// CORS
-// ---------------------------
 const allowedOrigins = [
-  process.env.FRONTEND_URL,   // Producción
-  "http://localhost:5173"     // Desarrollo local
-];
+  process.env.FRONTEND_URL,
+  "http://localhost:5173",
+  "http://localhost:3000"
+].filter(Boolean);
 
 const corsOptions = {
   origin: function (origin, callback) {
-    if (!origin) return callback(null, true); // Permite Postman o requests server-side
+    if (!origin) return callback(null, true);
     if (allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
@@ -42,24 +38,19 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
-// ---------------------------
-// Rutas
-// ---------------------------
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok", timestamp: Date.now() });
+});
+
 app.use("/api/user", userRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/todos", toDoRoutes);
 
-// ---------------------------
-// Levantar servidor
-// ---------------------------
 const PORT = process.env.PORT || 4000;
 const server = app.listen(PORT, () => {
-  console.log(`🚀 API run on port: ${PORT}`);
+  console.log(`API run on port: ${PORT}`);
 });
 
-// ---------------------------
-// Socket.io
-// ---------------------------
 const io = new Server(server, {
   pingTimeout: 60000,
   cors: {
@@ -71,12 +62,10 @@ const io = new Server(server, {
 io.on("connection", (socket) => {
   console.log("Cliente conectado:", socket.id);
 
-  // Unirse a un proyecto
   socket.on("open-project", (project) => {
     socket.join(project);
   });
 
-  // Eventos de todos
   socket.on("new-todo", (todo) => {
     const project = todo.project;
     socket.to(project).emit("agree-todo", todo);
